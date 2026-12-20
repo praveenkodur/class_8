@@ -8,7 +8,6 @@ from groq import (
     RateLimitError,
     APIError,
 )
-
 os.environ["GROQ_API_KEY"] = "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"
 
 # Page configuration
