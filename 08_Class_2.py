@@ -38,14 +38,6 @@ PROMPT_MAP = {
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
-
-def get_groq_client():
-    api_key = os.environ.get("GROQ_API_KEY")
-    if not api_key:
-        return None
-    return Groq(api_key=api_key)
-
-
 # --- Header ---
 st.title("Smart AI Assistant")
 st.caption("Powered by Groq API")
@@ -53,6 +45,17 @@ st.caption("Powered by Groq API")
 # --- Sidebar Controls ---
 with st.sidebar:
     st.header("Settings")
+
+    # Ask for Groq API Key (auto-fills if GROQ_API_KEY env var is set)
+    api_key = st.text_input(
+        "Groq API Key",
+        type="password",
+        value=os.environ.get("GROQ_API_KEY", ""),
+        placeholder="gsk_...",
+        help="Enter your Groq API key. It is kept only for this session.",
+    ).strip()
+
+    st.divider()
 
     # Feature 1: Dropdown with four options
     selected_mode = st.selectbox(
@@ -75,13 +78,12 @@ with st.sidebar:
         st.session_state.chat_history = []
         st.rerun()
 
-# Check API key availability
-client = get_groq_client()
-if client is None:
-    st.error(
-        "API key not found. Please set the `GROQ_API_KEY` environment variable and restart the app."
-    )
+# Stop if no API key is entered yet
+if not api_key:
+    st.info("Please enter your **Groq API Key** in the sidebar to start.")
     st.stop()
+
+client = Groq(api_key=api_key)
 
 # --- Input Form ---
 with st.form(key="assistant_form", clear_on_submit=True):
@@ -134,7 +136,7 @@ if submitted:
             )
 
         except AuthenticationError:
-            st.error("Authentication failed: Your `GROQ_API_KEY` appears to be invalid.")
+            st.error("Authentication failed: The Groq API key you entered is invalid.")
         except APIConnectionError:
             st.error("Connection error: Unable to reach Groq. Please check your internet connection.")
         except RateLimitError:
